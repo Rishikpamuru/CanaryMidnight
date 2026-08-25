@@ -120,7 +120,13 @@ export const InvestigatorPage = () => {
       {selected !== null && (
         <section className={`panel verdict ${selected.verified ? 'verdict-pass' : 'verdict-fail'}`}>
           <div className="verdict-head">
-            <h2>Verification of disclosure #{selected.disclosure.id}</h2>
+            <h2>
+              <span
+                className={`accent-ring accent-ring-${selected.verified ? 'success' : 'warning'}`}
+                aria-hidden="true"
+              />
+              Verification of disclosure #{selected.disclosure.id}
+            </h2>
             <div
               className={`verdict-badge ${selected.verified ? 'verdict-badge-pass' : 'verdict-badge-fail'}`}
             >
@@ -162,6 +168,7 @@ export const InvestigatorPage = () => {
 
       {error !== null && (
         <div className="banner banner-error">
+          <span className="accent-ring accent-ring-danger" aria-hidden="true" />
           <strong>{error.message}</strong>
           {error.hint !== '' && <div className="small">{error.hint}</div>}
         </div>

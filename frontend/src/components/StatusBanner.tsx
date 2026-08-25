@@ -99,6 +99,10 @@ export const StatusBanner = ({ persona }: { persona: Persona }) => {
     <div className="status-banners">
       {problems.map((problem) => (
         <div key={problem.title} className={`banner banner-${problem.tone}`} role="status">
+          <span
+            className={`accent-ring accent-ring-${problem.tone === 'error' ? 'danger' : 'warning'}`}
+            aria-hidden="true"
+          />
           <strong>{problem.title}.</strong> {problem.detail}
         </div>
       ))}

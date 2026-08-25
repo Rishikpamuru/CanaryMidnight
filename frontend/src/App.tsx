@@ -1,8 +1,9 @@
-import { NavLink, Route, Routes } from 'react-router-dom';
+import { Link, NavLink, Route, Routes } from 'react-router-dom';
 
 import { BoardPage } from './pages/BoardPage';
 import { EmployeePage } from './pages/EmployeePage';
 import { EmployerPage } from './pages/EmployerPage';
+import { HomePage } from './pages/HomePage';
 import { InvestigatorPage } from './pages/InvestigatorPage';
 
 /**
@@ -15,15 +16,14 @@ export const App = () => (
   <>
     <nav className="topnav">
       <div className="topnav-inner">
-        <span className="brand">
-          <span className="brand-mark" aria-hidden="true" />
-          Canary
-        </span>
-        <div className="nav-links">
-          <NavLink to="/" end>
-            Case board
-          </NavLink>
+        <div className="nav-section nav-section-left">
+          <NavLink to="/board">Case board</NavLink>
           <NavLink to="/employer">Employer</NavLink>
+        </div>
+        <Link to="/" className="brand">
+          Canary
+        </Link>
+        <div className="nav-section nav-section-right">
           <NavLink to="/employee">Employee</NavLink>
           <NavLink to="/investigator">Investigator</NavLink>
         </div>
@@ -32,7 +32,8 @@ export const App = () => (
 
     <main>
       <Routes>
-        <Route path="/" element={<BoardPage />} />
+        <Route path="/" element={<HomePage />} />
+        <Route path="/board" element={<BoardPage />} />
         <Route path="/employer" element={<EmployerPage />} />
         <Route path="/employee" element={<EmployeePage />} />
         <Route path="/investigator" element={<InvestigatorPage />} />

@@ -16,55 +16,69 @@
  */
 
 :root {
-  /* ---- neutrals (cool slate) ------------------------------------------ */
-  --gray-50: #f7f8fb;
-  --gray-100: #eef0f5;
-  --gray-200: #e1e4ec;
-  --gray-300: #c9cedb;
-  --gray-400: #9aa2b1;
-  --gray-500: #6c7386;
-  --gray-600: #4c5266;
-  --gray-700: #363c4f;
-  --gray-800: #22242f;
-  --gray-900: #14151d;
+  /* ---- neutrals (cool slate, dark theme) -------------------------------
+     Ramp direction is inverted from the old light theme: --gray-50 is now
+     the darkest step (near the page background, used for recessed/"well"
+     fills) and --gray-900 is the lightest (near-white, used for headings).
+     Every other rule in this file still just references these tokens by
+     name, so the ramp inversion alone repaints almost the whole app. ---- */
+  --gray-50: #12131c;
+  --gray-100: #1a1c28;
+  --gray-200: #2a2d3f;
+  --gray-300: #5f6684;
+  --gray-400: #7079a0;
+  --gray-500: #8b90a8;
+  --gray-600: #aeb3c8;
+  --gray-700: #cbcfdf;
+  --gray-800: #e2e5f0;
+  --gray-900: #f6f7fb;
 
-  /* ---- primary (calm indigo-blue) -------------------------------------- */
-  --primary-50: #eef2fd;
-  --primary-100: #dbe4fa;
-  --primary-200: #b7c9f4;
-  --primary-300: #8ea8ea;
-  --primary-400: #6485dd;
-  --primary-500: #4368cc;
-  --primary-600: #35519f;
-  --primary-700: #2c4384;
-  --primary-800: #223669;
+  /* ---- primary (calm indigo-blue, dark theme) --------------------------
+     Steps are no longer a single light->dark ramp reused for both fills
+     and text - on a dark surface a color that reads well as a button fill
+     (needs contrast against white text) is too dark to read as body text,
+     so fill steps (50/100/600/700) and text/accent steps (400/500) are
+     tuned independently. ------------------------------------------------ */
+  --primary-50: #161d3a;
+  --primary-100: #232c58;
+  --primary-200: #34408c;
+  --primary-300: #4c5cb8;
+  --primary-400: #7284e3;
+  --primary-500: #93a3f2;
+  --primary-600: #4f5fd6;
+  --primary-700: #5a6ad0;
+  --primary-800: #1c2350;
 
-  /* ---- semantic: success / warning / danger ----------------------------- */
-  --success-50: #ecfbf1;
-  --success-100: #d3f5df;
-  --success-200: #a8e8bf;
-  --success-600: #17853f;
-  --success-700: #146d3c;
+  /* ---- semantic: success / warning / danger (dark theme) ---------------
+     50/100/200 are dark, desaturated tint/border steps for fills that sit
+     under bright text (banners, pills, notices); 600 is a saturated fill
+     for use under white text (verdict badges, ring accents); 700 is the
+     bright foreground step used when the color itself is the text. ------ */
+  --success-50: #12281c;
+  --success-100: #163a26;
+  --success-200: #2f7a4c;
+  --success-600: #15803d;
+  --success-700: #34d399;
 
-  --warning-50: #fff8ec;
-  --warning-100: #ffedc7;
-  --warning-200: #fbd989;
-  --warning-600: #a8620a;
-  --warning-700: #8a4f08;
+  --warning-50: #2c2008;
+  --warning-100: #3d2b0c;
+  --warning-200: #8a5a10;
+  --warning-600: #b45309;
+  --warning-700: #f5b350;
 
-  --danger-50: #fdf1f1;
-  --danger-100: #fbdede;
-  --danger-200: #f5bcbc;
-  --danger-300: #ea9797;
-  --danger-600: #a91f1f;
-  --danger-700: #8a1919;
+  --danger-50: #2a1412;
+  --danger-100: #3a1917;
+  --danger-200: #8f3a34;
+  --danger-300: #9c3a33;
+  --danger-600: #e05a53;
+  --danger-700: #f5847d;
 
   /* ---- semantic aliases (kept for continuity with the rest of the app) -- */
   --ink: var(--gray-900);
   --muted: var(--gray-500);
   --line: var(--gray-200);
-  --bg: #f4f5f9;
-  --panel: #ffffff;
+  --bg: #0a0b12;
+  --panel: #14151f;
   --accent: var(--primary-600);
   --ok: var(--success-700);
   --warn: var(--warning-700);
@@ -98,11 +112,22 @@
   --radius-md: 12px;
   --radius-lg: 16px;
   --radius-full: 999px;
+  /* used only by the ring-accent panels (notices, banners, secret reveal,
+     verdict) - deliberately softer than the app's regular card radius */
+  --radius-squircle: 22px;
 
-  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
-  --shadow-md: 0 6px 16px rgba(15, 23, 42, 0.08);
-  --shadow-lg: 0 16px 40px rgba(15, 23, 42, 0.14);
+  /* Dark-mode shadows need real weight - a black shadow barely reads on a
+     near-black page, so these lean on larger blur/spread and higher opacity
+     for the "lift", plus a hairline top inset highlight (a faint lighter
+     edge) on the two elevated steps to sell a glassy raised surface instead
+     of a flat, muddy one. */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35), 0 6px 16px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.03);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.5), 0 2px 8px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.6), 0 8px 20px rgba(0, 0, 0, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
 }
 
 * {
@@ -111,12 +136,13 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  color-scheme: dark;
 }
 
 body {
   margin: 0;
   background: var(--bg);
-  background-image: radial-gradient(circle at top, rgba(67, 104, 204, 0.05), transparent 55%);
+  background-image: radial-gradient(circle at top, rgba(79, 95, 214, 0.12), transparent 55%);
   background-repeat: no-repeat;
   color: var(--gray-700);
   font-family: var(--font-sans);
@@ -148,47 +174,56 @@ code {
   position: sticky;
   top: 0;
   z-index: 20;
-  background: #ffffff;
+  background: var(--panel);
   border-bottom: 1px solid var(--gray-200);
   box-shadow: var(--shadow-xs);
 }
 
 .topnav-inner {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: var(--space-6);
   max-width: 960px;
   margin: 0 auto;
   padding: 0 var(--space-6);
   height: 64px;
-  flex-wrap: wrap;
 }
 
 .topnav .brand {
+  justify-self: center;
   display: inline-flex;
   align-items: center;
-  gap: 0.5rem;
-  font-weight: 700;
-  font-size: var(--text-md);
-  letter-spacing: 0.01em;
+  font-weight: 800;
+  font-size: var(--text-xl);
+  letter-spacing: 0.005em;
   color: var(--gray-900);
-  margin-right: var(--space-2);
+  padding: 0.3rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: none;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 0.12s ease, background 0.12s ease;
 }
 
-.brand-mark {
-  width: 9px;
-  height: 9px;
-  border-radius: 999px;
-  background: var(--primary-500);
-  box-shadow: 0 0 0 4px var(--primary-100);
-  flex: none;
+.topnav .brand:hover {
+  color: var(--primary-500);
+  background: var(--gray-100);
 }
 
-.nav-links {
+.nav-section {
   display: flex;
   align-items: center;
   gap: 0.15rem;
   flex-wrap: wrap;
+}
+
+.nav-section-left {
+  justify-self: start;
+}
+
+.nav-section-right {
+  justify-self: end;
 }
 
 .topnav a {
@@ -207,7 +242,7 @@ code {
 }
 
 .topnav a.active {
-  color: var(--primary-700);
+  color: var(--primary-500);
   background: var(--primary-50);
 }
 
@@ -223,6 +258,7 @@ main {
   margin-bottom: var(--space-6);
   padding-bottom: var(--space-5);
   border-bottom: 1px solid var(--gray-200);
+  text-align: center;
 }
 
 .page-head h1 {
@@ -293,7 +329,7 @@ textarea {
   border-radius: var(--radius-sm);
   font: inherit;
   font-size: var(--text-base);
-  background: #fff;
+  background: var(--panel);
   color: var(--gray-800);
   transition: border-color 0.12s ease, box-shadow 0.12s ease;
 }
@@ -308,7 +344,7 @@ select:focus,
 textarea:focus {
   outline: none;
   border-color: var(--primary-400);
-  box-shadow: 0 0 0 3px var(--primary-100);
+  box-shadow: 0 0 0 3px rgba(114, 132, 227, 0.35);
 }
 
 input:disabled,
@@ -342,22 +378,29 @@ button {
 button:hover:not(:disabled) {
   background: var(--primary-700);
   box-shadow: var(--shadow-sm);
+  transform: translateY(-1px);
 }
 
 button:active:not(:disabled) {
   transform: translateY(1px);
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 button.secondary {
-  background: #fff;
+  background: var(--gray-50);
   color: var(--gray-700);
   border: 1px solid var(--gray-300);
   box-shadow: none;
 }
 
 button.secondary:hover:not(:disabled) {
-  background: var(--gray-50);
+  background: var(--gray-100);
   border-color: var(--gray-400);
+  box-shadow: var(--shadow-xs);
+}
+
+button.secondary:active:not(:disabled) {
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
 }
 
 button:disabled {
@@ -452,7 +495,7 @@ tbody tr:last-child td {
   flex-direction: column;
   gap: 0.15rem;
   padding: 0.8rem 1rem;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-squircle);
   margin-bottom: 0.6rem;
   font-size: var(--text-sm);
   border: 1px solid;
@@ -477,12 +520,46 @@ tbody tr:last-child td {
   color: var(--success-700);
 }
 
+/* Small ring-outline accent, used in place of a flat colored border/line on
+   the panels below (notices, banners, the secret reveal box, the verdict
+   panel). Unfilled circle, colored per semantic tone; shape only, the
+   color-per-type meaning is unchanged. */
+.accent-ring {
+  display: inline-block;
+  flex: none;
+  width: 0.8em;
+  height: 0.8em;
+  border-radius: 50%;
+  border: 2px solid;
+  background: transparent;
+  vertical-align: -0.05em;
+}
+
+.accent-ring-info {
+  border-color: var(--primary-500);
+}
+
+.accent-ring-danger {
+  border-color: var(--danger-600);
+}
+
+.accent-ring-warning {
+  border-color: var(--warning-600);
+}
+
+.accent-ring-success {
+  border-color: var(--success-600);
+}
+
+.banner .accent-ring {
+  margin-right: 0.5rem;
+}
+
 .notice {
   border: 1px solid var(--primary-100);
-  border-left: 4px solid var(--primary-500);
   background: var(--primary-50);
   padding: 0.85rem 1rem;
-  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  border-radius: var(--radius-squircle);
   margin: var(--space-4) 0;
   font-size: var(--text-sm);
   line-height: 1.55;
@@ -491,7 +568,6 @@ tbody tr:last-child td {
 
 .notice-danger {
   border-color: var(--danger-200);
-  border-left-color: var(--danger-600);
   background: var(--danger-50);
 }
 
@@ -500,6 +576,9 @@ tbody tr:last-child td {
 }
 
 .notice-title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
   font-weight: 700;
   color: var(--gray-900);
   margin-bottom: 0.3rem;
@@ -516,6 +595,7 @@ tbody tr:last-child td {
 
 .board-head h1 {
   margin-bottom: 0.6rem;
+  text-align: center;
 }
 
 .board-head .lede {
@@ -523,7 +603,8 @@ tbody tr:last-child td {
   line-height: 1.6;
   color: var(--gray-500);
   max-width: 44rem;
-  margin-bottom: 0;
+  margin: 0 auto;
+  text-align: center;
 }
 
 .chain-facts {
@@ -555,7 +636,7 @@ tbody tr:last-child td {
 }
 
 .chain-facts a {
-  color: var(--primary-600);
+  color: var(--primary-500);
 }
 
 .card {
@@ -600,7 +681,7 @@ tbody tr:last-child td {
 
 .pill-category {
   background: var(--primary-50);
-  color: var(--primary-700);
+  color: var(--primary-500);
   border-color: var(--primary-100);
 }
 
@@ -680,13 +761,25 @@ blockquote {
 /* ------------------------------------------------------------- credentials */
 
 .secret-reveal {
+  position: relative;
   border: 1px solid var(--danger-200);
-  border-top: 4px solid var(--danger-600);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-squircle);
   box-shadow: var(--shadow-md);
   padding: var(--space-6);
   margin-top: var(--space-5);
-  background: #fff;
+  background: var(--panel);
+}
+
+.secret-reveal::before {
+  content: '';
+  position: absolute;
+  top: var(--space-4);
+  right: var(--space-4);
+  width: 0.85rem;
+  height: 0.85rem;
+  border-radius: 50%;
+  border: 2px solid var(--danger-600);
+  background: transparent;
 }
 
 .secret {
@@ -716,7 +809,7 @@ details.import summary {
 }
 
 details.import summary:hover {
-  color: var(--primary-700);
+  color: var(--primary-500);
 }
 
 /* ----------------------------------------------------------------- verdict */
@@ -724,6 +817,7 @@ details.import summary:hover {
 .panel.verdict {
   padding: 0;
   overflow: hidden;
+  border-radius: var(--radius-squircle);
 }
 
 .verdict-head {
@@ -745,6 +839,9 @@ details.import summary:hover {
 }
 
 .verdict-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   margin: 0;
   font-size: var(--text-md);
   color: var(--gray-600);
@@ -766,13 +863,13 @@ details.import summary:hover {
 .verdict-badge-pass {
   background: var(--success-600);
   color: #fff;
-  box-shadow: 0 6px 16px rgba(23, 133, 63, 0.28);
+  box-shadow: 0 6px 20px rgba(21, 128, 61, 0.45);
 }
 
 .verdict-badge-fail {
   background: var(--warning-600);
   color: #fff;
-  box-shadow: 0 6px 16px rgba(168, 98, 10, 0.28);
+  box-shadow: 0 6px 20px rgba(180, 83, 9, 0.45);
 }
 
 .verdict-badge-icon {
@@ -807,6 +904,116 @@ details.import summary:hover {
   margin: 0.5rem 0 0;
 }
 
+/* -------------------------------------------------------------------- home */
+
+.page.home {
+  max-width: 100%;
+}
+
+.hero {
+  padding: var(--space-7) 0 var(--space-6);
+  text-align: center;
+}
+
+/* Wordmark + origami bird overlay. The bird canvas is absolutely
+   positioned over the centered wordmark; pointer-events stay off so it
+   never intercepts clicks (it is purely decorative), while the window
+   still receives mousemove so the bird can track the cursor even when it
+   is over the text rather than the canvas itself. */
+.hero-mark {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto var(--space-2);
+  max-width: 100%;
+}
+
+.hero-wordmark {
+  font-size: clamp(3.5rem, 12vw, 8.5rem);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  color: var(--gray-900);
+  margin: 0;
+  padding: var(--space-6) 0;
+}
+
+.origami-bird-canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(70vw, 460px);
+  height: min(70vw, 460px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.hero-tagline {
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--gray-600);
+  margin: 0 auto var(--space-5);
+  max-width: 34rem;
+}
+
+.hero-pitch {
+  font-size: var(--text-base);
+  line-height: 1.7;
+  color: var(--gray-600);
+  max-width: 40rem;
+  margin: 0 auto;
+}
+
+.deployment-proof h3 {
+  margin-top: 0;
+}
+
+.enter-app {
+  margin-top: var(--space-6);
+}
+
+.enter-app h2 {
+  text-align: center;
+}
+
+.console-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--space-4);
+}
+
+.console-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  background: var(--panel);
+  border: 1px solid var(--gray-200);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  padding: var(--space-5);
+  text-decoration: none;
+  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.05s ease;
+}
+
+.console-card:hover {
+  border-color: var(--primary-300);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.console-card-title {
+  font-weight: 700;
+  font-size: var(--text-md);
+  color: var(--gray-900);
+}
+
+.console-card-description {
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  color: var(--gray-500);
+}
+
 /* ---------------------------------------------------------------- helpers */
 
 .empty-state,
@@ -819,8 +1026,16 @@ details.import summary:hover {
 
 @media (max-width: 600px) {
   .topnav-inner {
+    display: flex;
+    flex-direction: column;
     height: auto;
     padding: var(--space-3) var(--space-4);
+  }
+
+  .nav-section-left,
+  .nav-section-right {
+    justify-self: unset;
+    justify-content: center;
   }
 
   main {

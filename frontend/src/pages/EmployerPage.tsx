@@ -112,6 +112,7 @@ export const EmployerPage = () => {
         <h2>Enrol an employee</h2>
         {full && (
           <p className="banner banner-warning">
+            <span className="accent-ring accent-ring-warning" aria-hidden="true" />
             This channel is full at {list?.capacity} enrolled commitments. The tree depth is fixed at
             deployment; a larger channel needs a new deployment.
           </p>
@@ -200,9 +201,15 @@ export const EmployerPage = () => {
         )}
       </section>
 
-      {message !== null && <p className="banner banner-ok">{message}</p>}
+      {message !== null && (
+        <p className="banner banner-ok">
+          <span className="accent-ring accent-ring-success" aria-hidden="true" />
+          {message}
+        </p>
+      )}
       {error !== null && (
         <div className="banner banner-error">
+          <span className="accent-ring accent-ring-danger" aria-hidden="true" />
           <strong>{error.message}</strong>
           {error.hint !== '' && <div className="small">{error.hint}</div>}
         </div>

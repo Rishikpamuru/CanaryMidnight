@@ -245,12 +245,14 @@ export const EmployeePage = () => {
 
         {status?.isEnrolled === false && status.hasSecret && (
           <p className="banner banner-warning">
+            <span className="accent-ring accent-ring-warning" aria-hidden="true" />
             You are not enrolled yet, so you cannot file. Send your employer this commitment:{' '}
             <code>{status.commitment}</code>
           </p>
         )}
         {status?.hasReportedThisRound === true && (
           <p className="banner banner-warning">
+            <span className="accent-ring accent-ring-warning" aria-hidden="true" />
             You have already filed a report in round {status.roundId}. You can file again once your
             employer advances the round. Trying again would be rejected on chain by your nullifier,
             and would not reveal who you are either way.
@@ -391,9 +393,15 @@ export const EmployeePage = () => {
         </button>
       </section>
 
-      {message !== null && <p className="banner banner-ok">{message}</p>}
+      {message !== null && (
+        <p className="banner banner-ok">
+          <span className="accent-ring accent-ring-success" aria-hidden="true" />
+          {message}
+        </p>
+      )}
       {error !== null && (
         <div className="banner banner-error">
+          <span className="accent-ring accent-ring-danger" aria-hidden="true" />
           <strong>{error.message}</strong>
           {error.hint !== '' && <div className="small">{error.hint}</div>}
         </div>

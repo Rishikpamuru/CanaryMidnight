@@ -18,7 +18,10 @@ export const PrivacyNotice = ({
   children: ReactNode;
 }) => (
   <div className={`notice notice-${tone}`}>
-    <div className="notice-title">{title}</div>
+    <div className="notice-title">
+      <span className={`accent-ring accent-ring-${tone}`} aria-hidden="true" />
+      {title}
+    </div>
     <div className="notice-body">{children}</div>
   </div>
 );
