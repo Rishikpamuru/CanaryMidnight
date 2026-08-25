@@ -20,20 +20,20 @@ which one you did.
 
 Open `/`. The board is empty and says so in words rather than showing nothing.
 
-Click the contract address in the header — it opens the Preview explorer. Say:
+Click the contract address in the header. It opens the Preview explorer. Say:
 *"This is on Midnight Preview. Everything I am about to show you happens on that
 contract, and you can check all of it after I sit down."*
 
 ### 2. Three employees generate credentials; the employer enrols them
 
-On `/employee`, click **Generate my credential**. The secret appears — point out
+On `/employee`, click **Generate my credential**. The secret appears. Point out
 that this is the only time it is ever shown, and download the recovery file.
 
 Copy the **commitment**. Switch to `/employer`, paste it, add a local label, and
 enrol. Repeat for two more employees.
 
 Say the important line here: *"I just pasted a hash. The employer's console has
-no field that accepts a secret and no button that generates one — the employee's
+no field that accepts a secret and no button that generates one. The employee's
 own agent made it, on the employee's own machine."*
 
 ### 3. Employee A files a report
@@ -48,13 +48,13 @@ Switch to `/`. The card appears: case number, category, round, body, and a
 the three enrolled commitments. It does not know which one. Neither does the
 employer."*
 
-### 4. Employee A tries again — blocked
+### 4. Employee A tries again, and is blocked
 
 Same agent, same round: the publish button is already disabled and the page
 explains why. (If you want to show the on-chain enforcement rather than the UI,
 re-submit through the API directly; you get `409 NULLIFIER_SPENT`.)
 
-*"One report per employee per round, enforced by a nullifier on chain — not by
+*"One report per employee per round, enforced by a nullifier on chain, not by
 this page being polite about it."*
 
 ### 5. A non-enrolled instance is rejected
@@ -63,7 +63,7 @@ Import a fresh, never-enrolled secret (or use a second employee agent that the
 employer has not enrolled). The status panel says **not enrolled** and the report
 button stays disabled; forcing the call gives `403 NOT_ENROLLED`.
 
-*"Membership is the whole gate. No enrolment, no report — and the failure happens
+*"Membership is the whole gate. No enrolment, no report, and the failure happens
 inside the proof, not in a permission check somebody could edit."*
 
 ### 6. Employee B files a different report
@@ -75,7 +75,7 @@ Second employee, different category, different text. Two cards on the board now.
 Open `/employer`. Three commitments, the local labels, current round.
 
 *"That is the entire employer view. Three hashes. Two reports on the board. There
-is nothing here — and nothing on chain — that connects one to the other."*
+is nothing here, and nothing on chain, that connects one to the other."*
 
 Leave that screen up for a beat. It is the strongest moment in the demo.
 
@@ -100,20 +100,20 @@ case says anything about who wrote the other."*
 is live again.
 
 *"Fresh allowance for everyone. The old nullifiers stay spent forever, so nobody
-can replay an old round — the employer opens a new window, they do not reset
+can replay an old round. The employer opens a new window, they do not reset
 anything."*
 
 ---
 
 ## If something goes wrong on stage
 
-- **`INSUFFICIENT_FUNDS`** — the wallet is out of DUST. Nothing to do live; have
+- **`INSUFFICIENT_FUNDS`**: the wallet is out of DUST. Nothing to do live; have
   a recorded fallback. Mention that NIGHT from the faucet does not pay fees until
   it is registered for DUST generation and DUST accrues.
-- **`PROOF_SERVER_DOWN`** — the banner already says the fix; run
+- **`PROOF_SERVER_DOWN`**: the banner already says the fix; run
   `docker compose up -d proof-server` on screen. It is a good moment to explain
   *why* the proof server is local: it sees the private witness data.
-- **`ROOT_MISMATCH` / `CONFLICT`** — an enrolment landed mid-submission. The
+- **`ROOT_MISMATCH` / `CONFLICT`**: an enrolment landed mid-submission. The
   agent already retried once. Retry and say so: it is a genuine distributed
   systems race, and the historic-root design is what keeps it a retry rather than
   a failure.

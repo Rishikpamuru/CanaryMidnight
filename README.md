@@ -1,10 +1,10 @@
 # Canary
 
-**Anonymous, but verified, internal whistleblowing — on Midnight.**
+**Anonymous, but verified, internal whistleblowing on Midnight.**
 
 A public case board where every report provably comes from a real, enrolled
-employee of the organisation, and nobody — including the employer that runs the
-channel — can tell which one. If the reporter later decides to come forward, they
+employee of the organisation, and nobody, including the employer that runs the
+channel, can tell which one. If the reporter later decides to come forward, they
 can prove authorship to a named investigator, cryptographically, without ever
 having stored a password, a token, or a "case reference number".
 
@@ -24,7 +24,7 @@ That produces a trust gap nobody can close with policy:
   the entire security model.
 - The organisation cannot verify that reports are genuine. An anonymous inbox
   that anyone on the internet can post to is not evidence of anything, so
-  organisations demand identity — and reporters stop reporting.
+  organisations demand identity, and reporters stop reporting.
 - The investigator (external counsel, a regulator, an ombudsman) receives a claim
   from the accused party's own system and has no independent way to confirm that
   the reporter was a real employee, or that a person claiming authorship of a
@@ -45,7 +45,7 @@ un-anonymise you later, at your sole discretion.**
 
 **Why not a plain backend?** Every property Canary claims would reduce to "trust
 the operator". A server can say it does not log the connection that filed report
-#3 — it cannot prove it, and it is run by the organisation the report accuses.
+#3. It cannot prove it, and it is run by the organisation the report accuses.
 Worse, a server *must* hold the mapping in order to enforce "one report per
 employee per round" at all: the only way to know you have already reported is to
 know who you are.
@@ -54,7 +54,7 @@ know who you are.
 problem. You can prove membership with a Merkle proof, but the transaction itself
 is public: the sender address, the calldata, the timing. You would have published
 exactly the thing you were protecting. Building anonymity back on top means
-bolting on mixers and relayers — more moving parts, each one a new place for the
+bolting on mixers and relayers, which is more moving parts, each one a new place for the
 identity to leak.
 
 Midnight's private-by-default execution model is the fit:
@@ -64,7 +64,7 @@ Midnight's private-by-default execution model is the fit:
   transaction, and there is no code path that puts it on chain.
 - **Explicit disclosure.** In Compact, a circuit argument or witness value is
   private until it is wrapped in `disclose()`. Privacy is not something we
-  remembered to add; it is the default we have to explicitly override — and every
+  remembered to add; it is the default we have to explicitly override, and every
   override in `canary.compact` is one line you can read.
 - **Zero-knowledge membership.** `HistoricMerkleTree.checkRoot` lets a reporter
   prove their commitment is in the enrolled set against a *current or past* root,
@@ -74,7 +74,7 @@ Midnight's private-by-default execution model is the fit:
   that a nullifier is spent. Nobody can see whose it is.
 - **Selective disclosure.** The same secret that hides the author is what proves
   authorship later. Coming forward is a new transaction the reporter chooses to
-  send — not a permission somebody grants them, and not something the operator
+  send. Not a permission somebody grants them, and not something the operator
   can do on their behalf.
 
 ## Architecture
@@ -142,7 +142,7 @@ Three properties worth stating plainly:
    stops you working backwards from any of them.
 2. **`authorCommit` is deterministic from the secret alone.** There is no
    separate nonce for the reporter to write down, store somewhere, or lose. If
-   you still have the secret you filed with, you can still prove authorship —
+   you still have the secret you filed with, you can still prove authorship,
    years later, from a different machine.
 3. **Enrolment binds a commitment, never a wallet address.** Nothing on chain
    connects an enrolment to the wallet that paid for it, or a report to the
@@ -155,11 +155,11 @@ from the contract while still appearing to work.
 ## Prerequisites
 
 - **Node.js 22 or newer** (`node --version`). Node 24 recommended.
-- **pnpm 10+** — `npm install -g pnpm`
-- **Docker Desktop** — for the local proof server only. No node, no indexer:
+- **pnpm 10+**: `npm install -g pnpm`
+- **Docker Desktop**: for the local proof server only. No node, no indexer:
   Canary uses the public Preview infrastructure for both.
-- **Lace wallet** (browser extension) — to hold and fund the Preview wallets.
-- **The Compact toolchain** — the compiler that turns `canary.compact` into ZK
+- **Lace wallet** (browser extension): to hold and fund the Preview wallets.
+- **The Compact toolchain**: the compiler that turns `canary.compact` into ZK
   circuits:
   ```bash
   curl --proto '=https' --tlsv1.2 -LsSf \
@@ -169,7 +169,7 @@ from the contract while still appearing to work.
 
 > **Windows.** The Compact toolchain ships for macOS and Linux only. This repo's
 > verified path is the **`dev` Docker service** (`docker-compose.yml` /
-> `docker/dev.Dockerfile`) — a Linux container with Compact and Node/pnpm
+> `docker/dev.Dockerfile`), a Linux container with Compact and Node/pnpm
 > pre-installed, with the repo bind-mounted so it's the same checkout you edit
 > on Windows:
 > ```powershell
@@ -181,10 +181,10 @@ from the contract while still appearing to work.
 > ```
 > Everything that needs the Compact toolchain or the container's native
 > modules (`pnpm compile`, `pnpm test`, `pnpm build`) should run through
-> `docker compose exec dev ...` rather than directly on Windows — the
+> `docker compose exec dev ...` rather than directly on Windows. The
 > container's `node_modules` is kept in its own named volumes specifically so
 > Linux-built native binaries never collide with a Windows-side install.
-> Everything else — the frontend, editing files, git — works natively in
+> Everything else, the frontend, editing files, git, works natively in
 > PowerShell as normal.
 >
 > Raw WSL 2 (`wsl --install -d ubuntu`, then following
@@ -218,7 +218,7 @@ macOS/Linux without Docker: drop the `docker compose exec dev` prefix and run
 docker compose exec dev pnpm compile
 ```
 
-This writes `contract/src/managed/canary/{compiler,contract,zkir,keys}` — the
+This writes `contract/src/managed/canary/{compiler,contract,zkir,keys}`: the
 generated TypeScript plus the proving and verifier keys. It is build output and
 is gitignored.
 
@@ -261,7 +261,7 @@ cp .env.example .env.employer && cp .env.example .env.employee && cp .env.exampl
 ```
 
 Edit each so that `PERSONA`, `PORT`, `PRIVATE_STATE_DB_PATH`,
-`PRIVATE_STATE_ACCOUNT_ID` and — importantly — `WALLET_SEED` differ:
+`PRIVATE_STATE_ACCOUNT_ID` and, importantly, `WALLET_SEED` differ:
 
 | file | PERSONA | PORT | PRIVATE_STATE_DB_PATH |
 |---|---|---|---|
@@ -276,7 +276,7 @@ node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
 ```
 
 Sharing one seed across personas still works on chain, and the agent will warn
-you loudly on boot — but it collapses the entire point of the demo, because all
+you loudly on boot, but it collapses the entire point of the demo, because all
 three personas would then be paying fees from one wallet.
 
 `PRIVATE_STATE_PASSWORD` must be at least 16 characters, use at least 3 of the 4
@@ -284,7 +284,7 @@ character classes, contain no more than 3 identical characters in a row and no
 run of 4 sequential characters. The agent quotes the rule back at you and refuses
 to boot if it is not met.
 
-### 5. Fund the wallets — and read this bit
+### 5. Fund the wallets, and read this bit
 
 Each agent prints its unshielded address on first boot. For each of the three:
 
@@ -294,7 +294,7 @@ Each agent prints its unshielded address on first boot. For each of the three:
 
 > **`Wallet.InsufficientFunds` gotcha.** NIGHT does not pay transaction fees.
 > **DUST** does, and DUST is *generated* by NIGHT that has been registered for
-> DUST generation — a separate transaction, followed by several minutes of
+> DUST generation, a separate transaction, followed by several minutes of
 > accrual. Funding your wallet and immediately running `pnpm deploy` fails with
 > `Wallet.InsufficientFunds` every time. `pnpm deploy` registers your NIGHT UTXOs
 > for you and then waits for a non-zero DUST balance before submitting, so the
@@ -328,7 +328,7 @@ This writes **`deployment.preview.json`** at the repo root:
 }
 ```
 
-That file is committed on purpose — it is the proof of deployment. Redeploying is
+That file is committed on purpose. It is the proof of deployment. Redeploying is
 deliberate only: `pnpm deploy -- --force`. It creates a brand new channel and
 every existing credential stops working against it.
 
@@ -338,7 +338,7 @@ Put the `contractAddress` into `CONTRACT_ADDRESS` in **all three** `.env` files.
 
 If you leave it unset, the agent boots in **read-only mode**: public reads work,
 the UI shows a banner explaining why, and every write endpoint answers
-`503 NO_CONTRACT`. That is a supported state, not a broken one — you can bring
+`503 NO_CONTRACT`. That is a supported state, not a broken one. You can bring
 the whole stack up and look at it before you have deployed anything.
 
 ### 8. Run the three agents and the frontend
@@ -368,7 +368,7 @@ Explorer:          https://explorer.preview.midnight.network/contracts/stream/60
 ```
 
 This is a live deployment on Midnight Preview, recorded in
-`deployment.preview.json` (committed — it is the proof of deployment).
+`deployment.preview.json` (committed, it is the proof of deployment).
 `CONTRACT_ADDRESS` is set in all three `.env.*` files; run
 `docker compose exec dev pnpm dev:employer` (and `dev:employee`,
 `dev:investigator`, `dev:web`) to bring the demo up against it.
@@ -378,13 +378,13 @@ This is a live deployment on Midnight Preview, recorded in
 You do not have to trust any agent in this repo, including the investigator's.
 Everything below is readable straight off the contract with
 `publicDataProvider.queryContractState(address)` and the generated `ledger()`
-decoder — the same two calls `backend/src/chain.ts` makes.
+decoder, the same two calls `backend/src/chain.ts` makes.
 
 - **"Every report came from an enrolled employee."** Read `enrolledLeaves`. Every
   report on the board exists because the contract verified
   `enrolled.checkRoot(merkleTreePathRoot(path))` inside a proof; a transaction
   with a path to a root the tree never had would have been rejected before it
-  landed. There is no admin path around that check — read `submitReport` in
+  landed. There is no admin path around that check. Read `submitReport` in
   `contract/src/canary.compact`.
 - **"Nobody can tell who filed which report."** Read any report's `authorCommit`
   and any entry in `spentNullifiers`. Compare them with the full list of
@@ -396,8 +396,8 @@ decoder — the same two calls `backend/src/chain.ts` makes.
   `submitReport` inserts precisely one nullifier per accepted report and refuses
   a nullifier that is already a member.
 - **"This disclosure really is from that report's author."** `proveAuthorship`
-  recomputes `authorCommitOf(secret, report.roundId)` — the round stored *on the
-  report*, not the current one — and asserts it equals the report's stored
+  recomputes `authorCommitOf(secret, report.roundId)`, the round stored *on the
+  report*, not the current one, and asserts it equals the report's stored
   `authorCommit`, then re-proves enrolled membership. Both assertions are in the
   circuit; a disclosure that exists is a disclosure that passed them.
 - **"The employer cannot forge headcount undetectably."** `nextLeafIndex` is
@@ -407,7 +407,7 @@ decoder — the same two calls `backend/src/chain.ts` makes.
 
 ## Demo
 
-See [`docs/demo-script.md`](docs/demo-script.md) — nine beats, about six minutes.
+See [`docs/demo-script.md`](docs/demo-script.md). Nine beats, about six minutes.
 
 ## Threat model
 
@@ -422,8 +422,8 @@ none.
 
 - **The employer controls enrolment.** They can enrol sock-puppet commitments
   whose secrets they hold, and file "employee" reports themselves. This is
-  *detectable* — public `nextLeafIndex` and enrol-transaction count versus known
-  headcount — but not prevented. The production fix is enrolment by a third party
+  *detectable*, via public `nextLeafIndex` and enrol-transaction count versus known
+  headcount, but not prevented. The production fix is enrolment by a third party
   (works council, ombudsman, regulator); the contract already treats the owner as
   a key that could belong to anyone.
 - **The employer can refuse to enrol** someone they suspect. Same fix.
@@ -436,7 +436,7 @@ none.
 - **Fee-payer visibility is unresolved.** We have not established what a Preview
   observer can determine about the wallet paying for a transaction. The design
   never binds a wallet to an enrolment or a report, so this would degrade
-  anonymity rather than break it — but it is why the setup insists on three
+  anonymity rather than break it, but it is why the setup insists on three
   separate funded wallets.
 - **Timing and side-channel correlation is out of scope.** An employer who knows
   who was in the building when a report landed has information no contract can
