@@ -35,6 +35,11 @@ services:
       context: .
       dockerfile: docker/dev.Dockerfile
     working_dir: /workspace
+    ports:
+      - '3001:3001' # employer agent
+      - '3002:3002' # employee agent
+      - '3003:3003' # investigator agent
+      - '5173:5173' # frontend (vite)
     volumes:
       - .:/workspace
       - dev-node-modules:/workspace/node_modules

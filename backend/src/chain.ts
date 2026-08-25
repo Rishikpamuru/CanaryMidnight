@@ -68,14 +68,39 @@ export class ApiError extends Error {
     readonly code: ApiErrorCode,
     message: string,
     readonly hint: string,
+    cause?: unknown,
   ) {
-    super(message);
+    super(message, cause === undefined ? undefined : { cause });
     this.name = 'ApiError';
   }
 }
 
 const textOf = (error: unknown): string =>
   error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+
+/**
+ * Prints an error and, recursively, its `.cause` chain, each with its own
+ * stack trace where available.
+ *
+ * Used only for the `INTERNAL` fallback in `toApiError`, whose hint promises
+ * "See the agent log for the full error" - a promise the log must actually
+ * keep. Everything else already returns a specific, actionable message to the
+ * caller, so logging it too would just be noise on every expected 4xx.
+ */
+const logFullError = (label: string, error: unknown, depth = 0): void => {
+  if (depth > 5) {
+    return;
+  }
+  if (error instanceof Error) {
+    console.error(depth === 0 ? label : `Caused by:`, error.stack ?? `${error.name}: ${error.message}`);
+    const cause = (error as { cause?: unknown }).cause;
+    if (cause !== undefined) {
+      logFullError(label, cause, depth + 1);
+    }
+  } else {
+    console.error(depth === 0 ? label : 'Caused by:', error);
+  }
+};
 
 /**
  * Turn an SDK/circuit failure into something an operator can act on.
@@ -194,7 +219,11 @@ export const toApiError = (error: unknown, faucetUrl: string): ApiError => {
     );
   }
 
-  return new ApiError(500, 'INTERNAL', text, 'See the agent log for the full error.');
+  // Keep the original error as `cause` even though its text is already folded
+  // into `message`: the raw error's own stack trace is where it was actually
+  // thrown (e.g. deep inside an SDK call), which is far more useful for
+  // debugging than this function's own stack.
+  return new ApiError(500, 'INTERNAL', text, 'See the agent log for the full error.', error);
 };
 
 /** Failures that a fresh read of chain state can plausibly fix. */
@@ -748,6 +777,11 @@ export const asyncRoute =
       const apiError = toApiError(error, ctx.config.profile.faucet);
       if (apiError.code === 'INDEXER_DOWN') {
         ctx.health.indexerError = apiError.message;
+      }
+      if (apiError.code === 'INTERNAL') {
+        // The response body only ever says "See the agent log for the full
+        // error" - so the log has to actually hold it.
+        logFullError(`[${req.method} ${req.originalUrl}] Unhandled error:`, error);
       }
       sendApiError(res, apiError);
     });

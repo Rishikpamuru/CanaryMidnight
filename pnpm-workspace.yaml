@@ -16,5 +16,20 @@ allowBuilds:
 # 8.1.1) side by side and TypeScript sees them as structurally-identical but
 # nominally distinct types, which fails typecheck. Was previously set as
 # "pnpm.overrides" in package.json, which this pnpm version no longer reads.
+#
+# Same class of problem for @midnight-ntwrk/onchain-runtime-v3: it is a
+# wasm-backed package whose classes (e.g. StateValue) are defined fresh per
+# copy loaded. @midnight-ntwrk/midnight-js-protocol@4.1.1 pins it to the
+# exact version 3.0.0 (the version the whole midnight-js-*@4.1.1 SDK set was
+# built against), but @midnight-ntwrk/compact-runtime@0.16.0 only requires
+# "^3.0.0", which pnpm was resolving to the newer 3.1.0 wherever it appeared
+# unpinned. That leaves two live copies of onchain-runtime-v3 in the tree, so
+# a StateValue built via one copy fails `instanceof StateValue` checks made
+# by code loaded from the other copy - surfacing as "expected instance of
+# StateValue" deep inside findDeployedContract/callTx once code paths that
+# only run against a real indexer response (rather than in-process
+# simulation) actually cross between the two copies. Pin it to 3.0.0 so only
+# one copy of the wasm module is ever loaded.
 overrides:
   '@midnight-ntwrk/ledger-v8': '8.1.1'
+  '@midnight-ntwrk/onchain-runtime-v3': '3.0.0'
