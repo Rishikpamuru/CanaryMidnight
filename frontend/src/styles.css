@@ -1,0 +1,427 @@
+/*
+ * Plain, legible styling. The two places that get real attention are the public
+ * case board and the disclosure verdict, because those are the two artefacts an
+ * outsider is asked to believe.
+ */
+
+:root {
+  --ink: #16181d;
+  --muted: #5d6470;
+  --line: #dfe3e9;
+  --bg: #f7f8fa;
+  --panel: #ffffff;
+  --accent: #1f5fbf;
+  --ok: #1a7f4b;
+  --warn: #8a6100;
+  --danger: #a32020;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+
+code {
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 0.85em;
+  word-break: break-all;
+}
+
+.topnav {
+  display: flex;
+  gap: 1rem;
+  align-items: baseline;
+  padding: 0.9rem 1.5rem;
+  background: var(--ink);
+  color: #fff;
+  flex-wrap: wrap;
+}
+
+.topnav .brand {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  margin-right: 1rem;
+}
+
+.topnav a {
+  color: #cbd3e0;
+  text-decoration: none;
+}
+
+.topnav a.active {
+  color: #fff;
+  border-bottom: 2px solid #fff;
+}
+
+main {
+  max-width: 860px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+h1 {
+  font-size: 1.6rem;
+  margin: 0.5rem 0 1rem;
+}
+
+h2 {
+  font-size: 1.15rem;
+  margin: 0 0 0.75rem;
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 1.25rem 0 0.4rem;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 0.85rem;
+}
+
+.warn {
+  color: var(--warn);
+}
+
+/* ---------------------------------------------------------------- forms */
+
+label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin: 0.9rem 0 0.25rem;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  font: inherit;
+  background: #fff;
+}
+
+textarea {
+  resize: vertical;
+}
+
+button {
+  margin-top: 1rem;
+  padding: 0.55rem 1.1rem;
+  border: 0;
+  border-radius: 6px;
+  background: var(--accent);
+  color: #fff;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+button.secondary {
+  background: #e6e9ef;
+  color: var(--ink);
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.row {
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-end;
+  flex-wrap: wrap;
+}
+
+.row input {
+  flex: 1 1 12rem;
+}
+
+.counter {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.counter.over {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.field-error {
+  color: var(--danger);
+  font-size: 0.85rem;
+  margin: 0.35rem 0 0;
+}
+
+/* --------------------------------------------------------------- panels */
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.truncate {
+  max-width: 18rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* -------------------------------------------------------------- banners */
+
+.status-banners {
+  margin-bottom: 1rem;
+}
+
+.banner {
+  padding: 0.7rem 0.9rem;
+  border-radius: 8px;
+  margin-bottom: 0.6rem;
+  font-size: 0.92rem;
+  border: 1px solid;
+}
+
+.banner-error {
+  background: #fdf0f0;
+  border-color: #f0c8c8;
+  color: var(--danger);
+}
+
+.banner-warning {
+  background: #fdf7e8;
+  border-color: #f0e0b8;
+  color: var(--warn);
+}
+
+.banner-ok {
+  background: #eef8f2;
+  border-color: #c2e4d2;
+  color: var(--ok);
+}
+
+.notice {
+  border-left: 4px solid var(--accent);
+  background: #eff4fc;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0 8px 8px 0;
+  margin: 1rem 0;
+  font-size: 0.92rem;
+}
+
+.notice-danger {
+  border-left-color: var(--danger);
+  background: #fdf0f0;
+}
+
+.notice-title {
+  font-weight: 700;
+  margin-bottom: 0.25rem;
+}
+
+/* ----------------------------------------------------------- case board */
+
+.board-head {
+  margin-bottom: 1.5rem;
+}
+
+.board-head .lede {
+  font-size: 1.05rem;
+  color: var(--muted);
+  max-width: 44rem;
+}
+
+.chain-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.75rem 1.5rem;
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+
+.chain-facts dt {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.chain-facts dd {
+  margin: 0.15rem 0 0;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+  margin-bottom: 1rem;
+}
+
+.card-head {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-bottom: 0.7rem;
+}
+
+.case-id {
+  font-weight: 700;
+  margin-right: 0.35rem;
+}
+
+.pill {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background: #eceff4;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.pill-category {
+  background: #e4ecfa;
+  color: var(--accent);
+}
+
+.pill-verified {
+  background: #e2f3ea;
+  color: var(--ok);
+}
+
+.pill-warning {
+  background: #fbf1da;
+  color: var(--warn);
+  margin-left: 0.4rem;
+}
+
+.card-body {
+  white-space: pre-wrap;
+  margin: 0 0 0.9rem;
+}
+
+.card-foot {
+  font-size: 0.85rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.6rem;
+}
+
+.disclosure-block {
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  background: #f2f8f4;
+  border: 1px solid #cbe6d6;
+  border-radius: 8px;
+}
+
+.disclosure-title {
+  font-weight: 700;
+  color: var(--ok);
+  margin-bottom: 0.5rem;
+}
+
+.disclosure-meta {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+blockquote {
+  margin: 0.35rem 0 0.6rem;
+  padding-left: 0.8rem;
+  border-left: 3px solid var(--line);
+  white-space: pre-wrap;
+}
+
+.empty-state {
+  background: var(--panel);
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 2rem 1.5rem;
+  text-align: center;
+}
+
+.empty-state h2 {
+  margin-bottom: 0.4rem;
+}
+
+/* ---------------------------------------------------------- credentials */
+
+.secret-reveal {
+  border: 2px solid var(--danger);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  margin-top: 1rem;
+}
+
+.secret {
+  display: block;
+  padding: 0.55rem 0.65rem;
+  background: #fdf0f0;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  user-select: all;
+}
+
+details.import {
+  margin-top: 1.25rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+
+details.import summary {
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+}
+
+/* ------------------------------------------------------------- verdict */
+
+.verdict {
+  border-left: 5px solid var(--ok);
+}
+
+.verdict-text {
+  white-space: pre-wrap;
+  font: inherit;
+  background: #f4f7fb;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 0.9rem 1rem;
+  margin: 0.5rem 0 0;
+}

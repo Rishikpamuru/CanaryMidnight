@@ -1,0 +1,20 @@
+packages:
+  - 'contract'
+  - 'backend'
+  - 'frontend'
+
+allowBuilds:
+  classic-level: true
+  cpu-features: true
+  esbuild: true
+  msgpackr-extract: true
+  protobufjs: true
+  ssh2: true
+
+# @canary/backend's wallet.ts pulls in @midnight-ntwrk/ledger-v8 both directly
+# and transitively; without pinning, pnpm resolves two versions (8.1.0 and
+# 8.1.1) side by side and TypeScript sees them as structurally-identical but
+# nominally distinct types, which fails typecheck. Was previously set as
+# "pnpm.overrides" in package.json, which this pnpm version no longer reads.
+overrides:
+  '@midnight-ntwrk/ledger-v8': '8.1.1'

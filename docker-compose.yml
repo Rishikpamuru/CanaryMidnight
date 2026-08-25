@@ -1,0 +1,53 @@
+# Canary runs against the shared public Midnight **Preview** network for the node
+# and the indexer. The only service we host locally is the proof server, because
+# it sees private witness data and therefore must never leave the operator's machine.
+#
+#   docker compose up -d proof-server
+#
+# There is deliberately NO node and NO indexer in this file.
+services:
+  proof-server:
+    container_name: canary-proof-server
+    image: midnightnetwork/proof-server:latest
+    ports:
+      - '6300:6300'
+    environment:
+      - RUST_BACKTRACE=full
+    command: ['midnight-proof-server --verbose']
+    restart: unless-stopped
+
+  # Linux dev shell for the Compact compiler, which has no Windows build.
+  # Not a long-running service in the same sense as proof-server - it just
+  # sits idle so you can exec into it:
+  #
+  #   docker compose up -d dev
+  #   docker compose exec dev pnpm install
+  #   docker compose exec dev pnpm compile
+  #   docker compose exec dev pnpm test
+  #
+  # The repo is bind-mounted, so this is the SAME checkout you edit on
+  # Windows - node_modules is kept in a named volume instead of the bind
+  # mount so Linux-built binaries never collide with the Windows-side
+  # node_modules used for typecheck/build outside the container.
+  dev:
+    container_name: canary-dev
+    build:
+      context: .
+      dockerfile: docker/dev.Dockerfile
+    working_dir: /workspace
+    volumes:
+      - .:/workspace
+      - dev-node-modules:/workspace/node_modules
+      - dev-contract-node-modules:/workspace/contract/node_modules
+      - dev-backend-node-modules:/workspace/backend/node_modules
+      - dev-frontend-node-modules:/workspace/frontend/node_modules
+    environment:
+      - PROOF_SERVER_URL=http://proof-server:6300
+    depends_on:
+      - proof-server
+
+volumes:
+  dev-node-modules:
+  dev-contract-node-modules:
+  dev-backend-node-modules:
+  dev-frontend-node-modules:

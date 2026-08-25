@@ -1,0 +1,321 @@
+// Canary - anonymous but verified internal whistleblowing.
+//
+// An employer (the "channel owner") enrols employees by publishing a commitment
+// to a secret that the employee generated locally and never shares. An enrolled
+// employee can then publish a report to a public case log while proving, in
+// zero knowledge, that they are a member of the enrolled set - without revealing
+// *which* member. A nullifier limits each enrolled employee to one report per
+// reporting round. Later, and only if they choose to, the reporter can publish a
+// cryptographically verified authorship disclosure naming themselves.
+//
+// Privacy model reminders (see docs/threat-model.md):
+//   * report bodies are PUBLIC by design - the allegation is meant to be read.
+//   * the identity of the reporter is the confidential asset.
+//   * everything that is written to the ledger below goes through `disclose()`,
+//     which is Compact's explicit acknowledgement that a private value (a
+//     circuit argument or a witness return value) is being made public.
+
+pragma language_version 0.23;
+
+import CompactStandardLibrary;
+
+// --------------------------------------------------------------------------
+// Constants
+// --------------------------------------------------------------------------
+// Depth 8 => at most 2^8 = 256 enrolled employees. Deliberately capped: this is
+// an internal reporting channel for one employer, not a public network.
+// (Kept in sync with TREE_DEPTH / MAX_EMPLOYEES in contract/src/index.ts.)
+
+// --------------------------------------------------------------------------
+// Public record shapes
+// --------------------------------------------------------------------------
+
+/** A published report. `authorCommit` is what a later disclosure is checked against. */
+export struct ReportRecord {
+  id: Uint<64>,
+  roundId: Uint<32>,
+  category: Uint<8>,
+  body: Bytes<512>,
+  authorCommit: Bytes<32>,
+  seq: Uint<64>,
+}
+
+/** A voluntary, verified "this report is mine" statement aimed at one audience. */
+export struct DisclosureRecord {
+  id: Uint<64>,
+  reportId: Uint<64>,
+  audience: Bytes<64>,
+  identityPayload: Bytes<256>,
+  seq: Uint<64>,
+}
+
+// --------------------------------------------------------------------------
+// Public ledger state
+// --------------------------------------------------------------------------
+
+/** publicKey(ownerSecret). Set once at deployment, never changeable afterwards. */
+export sealed ledger owner: Bytes<32>;
+
+/** Human-readable channel name, e.g. "Acme GmbH - Internal Reporting". */
+export sealed ledger channelName: Opaque<"string">;
+
+/**
+ * The enrolled set. `HistoricMerkleTree.checkRoot` accepts *past* roots as well
+ * as the current one, which is what makes an enrolment landing in between an
+ * employee's proof generation and their transaction landing harmless.
+ */
+export ledger enrolled: HistoricMerkleTree<8, Bytes<32>>;
+
+/** Next free leaf index. Also the public headcount of the enrolled set. */
+export ledger nextLeafIndex: Uint<16>;
+
+/**
+ * Append-only public copy of every enrolled commitment, so that anyone - not
+ * just the employer - can rebuild the tree and audit the channel from chain
+ * data alone.
+ */
+export ledger enrolledLeaves: Map<Uint<16>, Bytes<32>>;
+
+/** One report per (secret, round). Spent nullifiers are never removed. */
+export ledger spentNullifiers: Set<Bytes<32>>;
+
+/** Employer-advanced reporting window. Starts at 0. */
+export ledger roundId: Uint<32>;
+
+export ledger reports: Map<Uint<64>, ReportRecord>;
+export ledger nextReportId: Uint<64>;
+
+export ledger disclosures: Map<Uint<64>, DisclosureRecord>;
+export ledger nextDisclosureId: Uint<64>;
+
+// --------------------------------------------------------------------------
+// Private state accessors (implemented in src/witnesses.ts)
+// --------------------------------------------------------------------------
+
+/**
+ * The caller's 32-byte secret. For the employee persona this is the credential
+ * behind their enrolment commitment; for the employer persona it is the owner
+ * key behind `owner`. It never leaves the caller's own agent instance.
+ */
+witness localSecret(): Bytes<32>;
+
+// There is deliberately no `localLeafIndex` witness. An earlier design
+// recomputed the Merkle root by hand and needed the leaf index to know which
+// side of each level to hash on; `merkleTreePathRoot` encodes that in the path's
+// own `goesLeft` flags, so the index has no in-circuit reader. The agent still
+// tracks it in private state for display - that is a UI concern, not a
+// contract one.
+
+// --------------------------------------------------------------------------
+// Pure derivations
+// --------------------------------------------------------------------------
+// All four use `persistentHash` over a domain-separated vector so that no output
+// of one can ever be mistaken for - or brute-forced into - an output of another.
+// They are exported so that the TypeScript agents can call them via
+// `pureCircuits` and get byte-identical results (see backend/src/crypto.ts).
+
+/** Merkle leaf. Published by the employer at enrolment time. */
+export circuit commitmentOf(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "canary:commitment"), sk]);
+}
+
+/** One-report-per-round tag. Public once a report is filed. */
+export circuit nullifierOf(sk: Bytes<32>, round: Uint<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([
+    pad(32, "canary:nullifier"),
+    sk,
+    round as Bytes<32>
+  ]);
+}
+
+/** Authorship tag stored on the report; the hook a later disclosure hangs on. */
+export circuit authorCommitOf(sk: Bytes<32>, round: Uint<32>): Bytes<32> {
+  return persistentHash<Vector<3, Bytes<32>>>([
+    pad(32, "canary:auth"),
+    sk,
+    round as Bytes<32>
+  ]);
+}
+
+/** DApp-specific public key derived from a locally held secret key. */
+export circuit ownerPublicKey(sk: Bytes<32>): Bytes<32> {
+  return persistentHash<Vector<2, Bytes<32>>>([pad(32, "canary:owner-pk"), sk]);
+}
+
+// --------------------------------------------------------------------------
+// Constructor
+// --------------------------------------------------------------------------
+
+/**
+ * `ownerKey` must be `ownerPublicKey(ownerSecret)`, computed by the employer's
+ * agent from a secret it keeps locally. The owner's secret key itself is never
+ * an argument to anything on chain.
+ */
+constructor(ownerKey: Bytes<32>, name: Opaque<"string">) {
+  owner = disclose(ownerKey);
+  channelName = disclose(name);
+  nextLeafIndex = 0;
+  roundId = 0;
+  nextReportId = 0;
+  nextDisclosureId = 0;
+}
+
+/**
+ * Owner gate. Recomputes the public key from the locally held secret and checks
+ * it against the value fixed at deployment. Deliberately *not* `ownPublicKey()`:
+ * the Compact security guidance is explicit that the Zswap coin public key must
+ * never be used to authorise a circuit caller.
+ */
+circuit assertOwner(): [] {
+  assert(disclose(ownerPublicKey(localSecret())) == owner, "Only the channel owner may do this");
+}
+
+// --------------------------------------------------------------------------
+// B1 - enrol an employee
+// --------------------------------------------------------------------------
+
+/**
+ * Publishes one employee commitment. Employer only.
+ *
+ * `index` must equal `nextLeafIndex`; passing it explicitly (rather than letting
+ * the tree pick) means a caller working from stale chain state fails loudly
+ * instead of silently enrolling at an index it did not expect.
+ *
+ * Duplicate commitments are accepted on purpose: two employees who somehow
+ * generated the same secret would share a nullifier, which is their problem and
+ * not a contract-level one, and rejecting duplicates would leak a membership
+ * oracle over the commitment space.
+ */
+export circuit enroll(newLeaf: Bytes<32>, index: Uint<16>): [] {
+  assertOwner();
+  const leaf = disclose(newLeaf);
+  const idx = disclose(index);
+  assert(leaf != default<Bytes<32>>, "Enrolment commitment must not be empty");
+  assert(!enrolled.isFull(), "Enrolled set is full (256 employees)");
+  assert(idx < 256, "Leaf index out of range");
+  assert(idx == nextLeafIndex, "Stale enrolment index - refresh chain state and retry");
+  enrolled.insert(leaf);
+  enrolledLeaves.insert(idx, leaf);
+  nextLeafIndex = (idx + 1) as Uint<16>;
+}
+
+// --------------------------------------------------------------------------
+// B2 - file a report
+// --------------------------------------------------------------------------
+
+/**
+ * Publishes a report, proving enrolment without revealing which enrolment.
+ *
+ * `path` is a Merkle path argument, not a witness: the agent rebuilds it from
+ * current chain state on every call, so it can never be a stale copy saved in
+ * private state. It is still private input to the proof - only the root derived
+ * from it is disclosed, and that root is shared by every reporter on the same
+ * tree, so it distinguishes nobody.
+ */
+export circuit submitReport(
+  path: MerkleTreePath<8, Bytes<32>>,
+  category: Uint<8>,
+  body: Bytes<512>
+): [] {
+  const sk = localSecret();
+
+  // Membership: the path must lead from *our own* commitment to a root the tree
+  // recognises (current or historic).
+  assert(path.leaf == commitmentOf(sk), "Merkle path does not match your enrolment commitment");
+  assert(
+    enrolled.checkRoot(disclose(merkleTreePathRoot<8, Bytes<32>>(path))),
+    "Not enrolled: no such commitment in the enrolled set"
+  );
+
+  const round = roundId;
+
+  // One report per enrolled secret per round.
+  const nul = disclose(nullifierOf(sk, round));
+  assert(!spentNullifiers.member(nul), "You have already filed a report in this round");
+  spentNullifiers.insert(nul);
+
+  // Bodies are zero-padded to 512 bytes by the caller, so "all zero bytes" is
+  // exactly "no body". The agent additionally rejects empty and whitespace-only
+  // text before it ever gets here; this is the backstop against a hand-rolled
+  // caller that skips the agent.
+  assert(body != default<Bytes<512>>, "Report body must not be empty");
+
+  const id = nextReportId;
+  reports.insert(id, ReportRecord {
+    id: id,
+    roundId: round,
+    category: disclose(category),
+    body: disclose(body),
+    authorCommit: disclose(authorCommitOf(sk, round)),
+    seq: id,
+  });
+  nextReportId = (id + 1) as Uint<64>;
+}
+
+// --------------------------------------------------------------------------
+// B3 - voluntarily disclose authorship
+// --------------------------------------------------------------------------
+
+/**
+ * Publishes "report #N is mine" for a named audience.
+ *
+ * Two independent checks, both required:
+ *   1. authorCommit match - proves knowledge of the secret that produced the
+ *      report, using THE ROUND STORED ON THE REPORT, not the current round.
+ *      Disclosing a report from an earlier round must keep working.
+ *   2. membership - proves the discloser is genuinely enrolled, so learning an
+ *      authorCommit preimage alone is not enough to claim someone's report.
+ *
+ * No nullifier: the same author may disclose the same report to several
+ * audiences, and each disclosure is a separate public record.
+ */
+export circuit proveAuthorship(
+  reportId: Uint<64>,
+  path: MerkleTreePath<8, Bytes<32>>,
+  audience: Bytes<64>,
+  identityPayload: Bytes<256>
+): [] {
+  const rid = disclose(reportId);
+  assert(rid < nextReportId, "No such report");
+
+  const sk = localSecret();
+
+  assert(path.leaf == commitmentOf(sk), "Merkle path does not match your enrolment commitment");
+  assert(
+    enrolled.checkRoot(disclose(merkleTreePathRoot<8, Bytes<32>>(path))),
+    "Not enrolled: no such commitment in the enrolled set"
+  );
+
+  const report = reports.lookup(rid);
+  assert(
+    authorCommitOf(sk, report.roundId) == report.authorCommit,
+    "You are not the author of this report"
+  );
+
+  assert(audience != default<Bytes<64>>, "Audience must not be empty");
+  assert(identityPayload != default<Bytes<256>>, "Identity payload must not be empty");
+
+  const did = nextDisclosureId;
+  disclosures.insert(did, DisclosureRecord {
+    id: did,
+    reportId: rid,
+    audience: disclose(audience),
+    identityPayload: disclose(identityPayload),
+    seq: did,
+  });
+  nextDisclosureId = (did + 1) as Uint<64>;
+}
+
+// --------------------------------------------------------------------------
+// B4 - open a new reporting window
+// --------------------------------------------------------------------------
+
+/**
+ * Employer only. Every enrolled employee gets a fresh one-report allowance;
+ * previously spent nullifiers stay spent forever, so no old report can be
+ * replayed into the new round.
+ */
+export circuit advanceRound(): [] {
+  assertOwner();
+  roundId = (roundId + 1) as Uint<32>;
+}

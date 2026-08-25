@@ -1,0 +1,25 @@
+{
+  "name": "canary",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Canary - anonymous but verified internal whistleblowing on Midnight",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "compile": "pnpm --filter @canary/contract run compile",
+    "typecheck": "pnpm -r run typecheck",
+    "build": "pnpm --filter @canary/contract run build && pnpm --filter @canary/backend run build && pnpm --filter @canary/frontend run build",
+    "deploy": "pnpm --filter @canary/backend run deploy",
+    "dev:employer": "pnpm --filter @canary/backend run dev:employer",
+    "dev:employee": "pnpm --filter @canary/backend run dev:employee",
+    "dev:investigator": "pnpm --filter @canary/backend run dev:investigator",
+    "dev:web": "pnpm --filter @canary/frontend run dev",
+    "proof-server": "docker compose up -d proof-server",
+    "test": "pnpm --filter @canary/backend run test"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}
