@@ -180,10 +180,10 @@ code {
 }
 
 .topnav-inner {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  display: flex;
+  justify-content: center;
   align-items: center;
-  gap: var(--space-6);
+  gap: 0.15rem;
   max-width: 960px;
   margin: 0 auto;
   padding: 0 var(--space-6);
@@ -191,7 +191,6 @@ code {
 }
 
 .topnav .brand {
-  justify-self: center;
   display: inline-flex;
   align-items: center;
   font-weight: 800;
@@ -216,14 +215,6 @@ code {
   align-items: center;
   gap: 0.15rem;
   flex-wrap: wrap;
-}
-
-.nav-section-left {
-  justify-self: start;
-}
-
-.nav-section-right {
-  justify-self: end;
 }
 
 .topnav a {
@@ -969,51 +960,6 @@ details.import summary:hover {
   margin-top: 0;
 }
 
-.enter-app {
-  margin-top: var(--space-6);
-}
-
-.enter-app h2 {
-  text-align: center;
-}
-
-.console-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
-  gap: var(--space-4);
-}
-
-.console-card {
-  display: flex;
-  flex-direction: column;
-  gap: 0.4rem;
-  background: var(--panel);
-  border: 1px solid var(--gray-200);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-sm);
-  padding: var(--space-5);
-  text-decoration: none;
-  transition: border-color 0.12s ease, box-shadow 0.12s ease, transform 0.05s ease;
-}
-
-.console-card:hover {
-  border-color: var(--primary-300);
-  box-shadow: var(--shadow-md);
-  transform: translateY(-1px);
-}
-
-.console-card-title {
-  font-weight: 700;
-  font-size: var(--text-md);
-  color: var(--gray-900);
-}
-
-.console-card-description {
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--gray-500);
-}
-
 /* ---------------------------------------------------------------- helpers */
 
 .empty-state,
@@ -1026,15 +972,14 @@ details.import summary:hover {
 
 @media (max-width: 600px) {
   .topnav-inner {
-    display: flex;
     flex-direction: column;
     height: auto;
     padding: var(--space-3) var(--space-4);
+    gap: var(--space-2);
   }
 
   .nav-section-left,
   .nav-section-right {
-    justify-self: unset;
     justify-content: center;
   }
 

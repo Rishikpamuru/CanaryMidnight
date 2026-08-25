@@ -7,13 +7,18 @@ import * as THREE from 'three';
  * distinct flat-shaded facet (own material, own normal) so directional
  * light rakes across the folds the way it would across real creased paper.
  *
- * Design: a perched bird facing forward-left, body tapering to a raised
- * tail fan, a single angular wing folded along its side, a short pointed
- * beak, and a small crest fold on the head - a different pose/silhouette
- * from a generic "flying bird with two symmetric wings" reference. Palette
- * is canary yellow/gold with a pale cream belly/underside panel, in keeping
- * with the bird's namesake color rather than the green/tan of a reference
- * origami crane.
+ * Design: a near-planar side-profile silhouette, built almost entirely in
+ * the camera's view plane (the XY plane) with only slight per-panel Z
+ * offsets (roughly 0.05-0.3 units) to suggest folded facets - not panels
+ * scattered through deep 3D space. The bird faces left: a thin beak points
+ * left, a small angular head sits above it, a neck of elongated panels
+ * arches up and back into a rounded-angular body mass, a wing sits layered
+ * forward of the body, an open tail fan reaches up and to the right, and a
+ * lighter cream belly strip runs along the bottom edge of the neck/body to
+ * give the classic origami light-top/dark-bottom split. Palette is canary
+ * yellow/gold with a pale cream belly/underside, in keeping with the
+ * bird's namesake color rather than the green/tan of a reference origami
+ * crane.
  */
 
 // Flat-shaded triangle panel: three explicit vertices, a computed face
@@ -53,91 +58,88 @@ const BEAK = 0xd97b3c; // small warm-orange beak
 const buildBird = (): THREE.Group => {
   const bird = new THREE.Group();
 
-  // ---- body: two angular side panels meeting along a dorsal ridge, plus
-  // a cream belly panel underneath -----------------------------------
-  const nose = new THREE.Vector3(0.95, 0.15, 0);
-  const ridgeFront = new THREE.Vector3(0.15, 0.55, 0);
-  const ridgeBack = new THREE.Vector3(-0.75, 0.35, 0);
-  const tailTop = new THREE.Vector3(-1.15, 0.05, 0);
-  const bellyFront = new THREE.Vector3(0.55, -0.35, 0);
-  const bellyBack = new THREE.Vector3(-0.85, -0.3, 0);
+  // All coordinates live close to the XY (camera-facing) plane - Z only
+  // varies by small amounts (~0.05-0.3) per panel to suggest folded paper
+  // facets, not depth. Bird faces left (-X).
 
-  const rightFlank = new THREE.Vector3(0.05, 0.05, 0.5);
-  const leftFlank = new THREE.Vector3(0.05, 0.05, -0.5);
+  // ---- beak: one thin elongated wedge, front-left, tip pointing left and -
+  // slightly down --------------------------------------------------------
+  const beakTip = new THREE.Vector3(-1.55, -0.04, 0.0);
+  const beakTop = new THREE.Vector3(-1.05, 0.17, 0.03);
+  const beakBottom = new THREE.Vector3(-1.05, -0.18, -0.03);
+  addPanel(bird, beakTop, beakBottom, beakTip, BEAK, 0.6);
 
-  // right side (sun-facing) panels
-  addPanel(bird, nose, ridgeFront, rightFlank, GOLD_3);
-  addPanel(bird, ridgeFront, ridgeBack, rightFlank, GOLD_1);
-  addPanel(bird, ridgeBack, tailTop, rightFlank, GOLD_2);
-  addPanel(bird, rightFlank, bellyFront, nose, CREAM);
-  addPanel(bird, rightFlank, bellyBack, bellyFront, CREAM_SHADE);
-  addPanel(bird, rightFlank, tailTop, bellyBack, CREAM_SHADE);
+  // ---- head: a small angular wedge directly behind/above the beak -------
+  const headTop = new THREE.Vector3(-0.9, 0.47, 0.06);
+  const headBack = new THREE.Vector3(-0.65, 0.32, 0.08);
+  const headBottom = new THREE.Vector3(-0.8, -0.06, 0.0);
+  addPanel(bird, beakTop, headTop, headBack, GOLD_3);
+  addPanel(bird, beakTop, headBack, headBottom, GOLD_2);
+  addPanel(bird, headBottom, beakBottom, beakTop, GOLD_2);
 
-  // left side (shadow-facing) panels, slightly darker per facet
-  addPanel(bird, nose, leftFlank, ridgeFront, GOLD_2);
-  addPanel(bird, ridgeFront, leftFlank, ridgeBack, GOLD_2);
-  addPanel(bird, ridgeBack, leftFlank, tailTop, GOLD_2);
-  addPanel(bird, leftFlank, nose, bellyFront, CREAM_SHADE);
-  addPanel(bird, leftFlank, bellyFront, bellyBack, CREAM_SHADE);
-  addPanel(bird, leftFlank, bellyBack, tailTop, CREAM_SHADE);
+  // ---- neck: three elongated panels arching up from the head and back --
+  // down into the body, the instantly-readable swan-like S-curve ---------
+  const neckPeak = new THREE.Vector3(-0.4, 0.95, 0.12);
+  const neckLowFront = new THREE.Vector3(-0.28, -0.03, 0.05);
+  const neckLow = new THREE.Vector3(-0.12, 0.0, 0.03);
+  const backStart = new THREE.Vector3(-0.05, 0.72, 0.08);
+  addPanel(bird, headBack, neckPeak, neckLowFront, GOLD_1);
+  addPanel(bird, neckPeak, neckLow, neckLowFront, GOLD_3);
+  addPanel(bird, neckPeak, backStart, neckLow, GOLD_2);
 
-  // ---- head: small angular block forward of the nose, with a crest fold -
-  const headTop = new THREE.Vector3(1.05, 0.65, 0);
-  const headFront = new THREE.Vector3(1.35, 0.3, 0);
-  const headR = new THREE.Vector3(0.95, 0.35, 0.22);
-  const headL = new THREE.Vector3(0.95, 0.35, -0.22);
-  addPanel(bird, nose, headR, headTop, GOLD_3);
-  addPanel(bird, nose, headTop, headL, GOLD_2);
-  addPanel(bird, headTop, headR, headFront, GOLD_1);
-  addPanel(bird, headTop, headFront, headL, GOLD_2);
-  addPanel(bird, headR, headFront, headL, CREAM);
+  // ---- body: the largest cluster of panels, a rounded-angular mass in --
+  // the center-right of the silhouette, fanned around a central point and
+  // tapering toward the back ----------------------------------------------
+  const bodyCenter = new THREE.Vector3(0.25, 0.22, 0.0);
+  const shoulder = new THREE.Vector3(0.25, 0.8, 0.1);
+  const tailBase = new THREE.Vector3(0.6, 0.66, 0.06);
+  const tailBaseBottom = new THREE.Vector3(0.65, 0.08, -0.02);
+  const backBottom = new THREE.Vector3(0.4, -0.3, -0.04);
+  addPanel(bird, bodyCenter, neckLow, backStart, GOLD_2);
+  addPanel(bird, bodyCenter, backStart, shoulder, GOLD_1);
+  addPanel(bird, bodyCenter, shoulder, tailBase, GOLD_3);
+  addPanel(bird, bodyCenter, tailBase, tailBaseBottom, GOLD_1);
+  addPanel(bird, bodyCenter, tailBaseBottom, backBottom, GOLD_2);
+  addPanel(bird, bodyCenter, backBottom, neckLow, GOLD_3);
 
-  // crest: a small raised triangular fold on top of the head
-  const crestTip = new THREE.Vector3(1.15, 0.95, 0);
-  addPanel(bird, headTop, headR, crestTip, GOLD_3);
-  addPanel(bird, headTop, crestTip, headL, GOLD_2);
+  // ---- belly: a lighter cream strip along the bottom edge of the -------
+  // neck/body, giving the light-top/dark-bottom origami split -------------
+  const neckBottom = new THREE.Vector3(-0.4, -0.15, -0.02);
+  const bodyBottom = new THREE.Vector3(0.05, -0.45, -0.05);
+  addPanel(bird, headBottom, neckLow, neckBottom, CREAM);
+  addPanel(bird, neckLow, bodyBottom, neckBottom, CREAM_SHADE);
+  addPanel(bird, neckLow, backBottom, bodyBottom, CREAM);
 
-  // beak: a short pointed wedge off the front of the head
-  const beakTip = new THREE.Vector3(1.65, 0.18, 0);
-  const beakBaseTop = new THREE.Vector3(1.35, 0.32, 0.1);
-  const beakBaseBottom = new THREE.Vector3(1.35, 0.05, 0);
-  addPanel(bird, beakBaseTop, headFront, beakTip, BEAK);
-  addPanel(bird, headFront, beakBaseBottom, beakTip, BEAK, 0.6);
-  addPanel(bird, beakBaseBottom, beakBaseTop, beakTip, BEAK, 0.6);
+  // ---- tail: four panels fanning out from the back of the body toward --
+  // the upper-right, a clear open-fan shape --------------------------------
+  const tailTip1 = new THREE.Vector3(1.15, 1.0, 0.04);
+  const tailTip2 = new THREE.Vector3(1.3, 0.7, 0.08);
+  const tailTip3 = new THREE.Vector3(1.25, 0.35, 0.05);
+  const tailTip4 = new THREE.Vector3(1.05, 0.05, 0.0);
+  addPanel(bird, tailBase, tailTip1, tailTip2, GOLD_3);
+  addPanel(bird, tailBase, tailTip2, tailTip3, GOLD_1);
+  addPanel(bird, tailBase, tailTip3, tailTip4, GOLD_2);
+  addPanel(bird, tailBase, tailTip4, tailBaseBottom, GOLD_3);
 
-  // ---- wing: a single folded angular wing along the right flank, made of -
-  // three creased sub-panels stepping down and back ----------------------
-  const wingRoot = new THREE.Vector3(0.15, 0.35, 0.42);
-  const wingFold1 = new THREE.Vector3(-0.25, 0.15, 0.75);
-  const wingFold2 = new THREE.Vector3(-0.65, -0.05, 0.6);
-  const wingTip = new THREE.Vector3(-1.05, -0.25, 0.35);
-  const wingBaseLow = new THREE.Vector3(-0.35, -0.1, 0.32);
+  // ---- wing: two layered panels on the body's upper surface, offset ----
+  // forward in Z to read as a folded wing crease sitting on top -----------
+  const wingRoot = new THREE.Vector3(0.0, 0.6, 0.2);
+  const wingMid = new THREE.Vector3(0.22, 0.4, 0.22);
+  const wingTip = new THREE.Vector3(0.4, 0.28, 0.24);
+  const wingBack = new THREE.Vector3(0.52, 0.62, 0.22);
+  addPanel(bird, wingRoot, wingMid, wingBack, GOLD_1);
+  addPanel(bird, wingMid, wingTip, wingBack, GOLD_3);
 
-  addPanel(bird, wingRoot, wingFold1, wingBaseLow, GOLD_1);
-  addPanel(bird, wingFold1, wingFold2, wingBaseLow, GOLD_2);
-  addPanel(bird, wingFold2, wingTip, wingBaseLow, GOLD_3);
+  // ---- feet: two tiny wedges hanging below the body -----------------------
+  const footRoot1 = new THREE.Vector3(0.1, -0.4, 0.0);
+  const footTip1 = new THREE.Vector3(0.03, -0.62, 0.0);
+  const footTip2 = new THREE.Vector3(0.2, -0.62, 0.0);
+  addPanel(bird, footRoot1, footTip1, footTip2, BEAK, 0.6);
 
-  // ---- tail: an angular fan of three narrow panels behind the body ------
-  const tailBaseTop = new THREE.Vector3(-0.95, 0.2, 0.12);
-  const tailBaseBottom = new THREE.Vector3(-0.95, -0.15, -0.12);
-  const tailTip1 = new THREE.Vector3(-1.75, 0.35, 0.35);
-  const tailTip2 = new THREE.Vector3(-1.9, 0.02, 0);
-  const tailTip3 = new THREE.Vector3(-1.7, -0.32, -0.35);
-
-  addPanel(bird, tailBaseTop, tailTip1, tailTip2, GOLD_3);
-  addPanel(bird, tailBaseTop, tailTip2, tailBaseBottom, GOLD_1);
-  addPanel(bird, tailBaseBottom, tailTip2, tailTip3, GOLD_2);
-
-  // ---- feet: two tiny angular wedges under the belly, grounding the pose -
-  const footFrontTop = new THREE.Vector3(0.3, -0.35, 0.1);
-  const footFrontTip = new THREE.Vector3(0.42, -0.62, 0.16);
-  const footFrontTip2 = new THREE.Vector3(0.18, -0.62, 0.1);
-  addPanel(bird, footFrontTop, footFrontTip, footFrontTip2, BEAK, 0.6);
-
-  const footBackTop = new THREE.Vector3(-0.45, -0.32, -0.08);
-  const footBackTip = new THREE.Vector3(-0.32, -0.6, -0.14);
-  const footBackTip2 = new THREE.Vector3(-0.58, -0.6, -0.08);
-  addPanel(bird, footBackTop, footBackTip, footBackTip2, BEAK, 0.6);
+  const footRoot2 = new THREE.Vector3(0.3, -0.4, -0.05);
+  const footTip3 = new THREE.Vector3(0.24, -0.6, -0.05);
+  const footTip4 = new THREE.Vector3(0.4, -0.6, -0.05);
+  addPanel(bird, footRoot2, footTip3, footTip4, BEAK, 0.6);
 
   bird.scale.setScalar(1.35);
   return bird;

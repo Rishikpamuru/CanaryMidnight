@@ -1,5 +1,3 @@
-import { Link } from 'react-router-dom';
-
 import { OrigamiBird } from '../components/OrigamiBird';
 
 const CONTRACT_ADDRESS =
@@ -7,39 +5,11 @@ const CONTRACT_ADDRESS =
 const EXPLORER_URL =
   'https://explorer.preview.midnight.network/contracts/stream/609798fdcc41a37fd2166bdf275861353444bc8f1a62a7614723ba9d16dadacc';
 
-type ConsoleLink = {
-  readonly to: string;
-  readonly title: string;
-  readonly description: string;
-};
-
-const CONSOLE_LINKS: readonly ConsoleLink[] = [
-  {
-    to: '/board',
-    title: 'Case board',
-    description: 'The public artefact: every report a verified employee has filed, and nothing about who filed it.',
-  },
-  {
-    to: '/employer',
-    title: 'Employer',
-    description: 'Enrol commitments and open reporting rounds. No view of who anyone is.',
-  },
-  {
-    to: '/employee',
-    title: 'Employee',
-    description: 'Hold a secret, prove membership, file a report anonymously.',
-  },
-  {
-    to: '/investigator',
-    title: 'Investigator',
-    description: 'Review filed cases and record verdicts on the record.',
-  },
-];
-
 /**
- * The landing page. Purely additive: a place to sit before a demo, and the
- * jump-off point into the four live consoles. It talks to no agent and holds
- * no state - just the pitch and the deployment proof.
+ * The landing page. Purely additive: a place to sit before a demo. The top
+ * nav provides direct links into the four live consoles, so this page holds
+ * no state and links nowhere itself - just the pitch and the deployment
+ * proof.
  */
 export const HomePage = () => (
   <div className="page home">
@@ -83,18 +53,6 @@ export const HomePage = () => (
           </dd>
         </div>
       </dl>
-    </section>
-
-    <section className="enter-app">
-      <h2>Enter the app</h2>
-      <div className="console-grid">
-        {CONSOLE_LINKS.map((link) => (
-          <Link key={link.to} to={link.to} className="console-card">
-            <span className="console-card-title">{link.title}</span>
-            <span className="console-card-description">{link.description}</span>
-          </Link>
-        ))}
-      </div>
     </section>
   </div>
 );
