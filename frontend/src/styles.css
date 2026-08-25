@@ -934,10 +934,25 @@ details.import summary:hover {
   position: absolute;
   top: 50%;
   left: 50%;
-  width: min(70vw, 460px);
-  height: min(70vw, 460px);
+  /* The SVG's viewBox is 740x610 (wider than tall), so height is left to
+     auto rather than forcing a square box that letterboxes it. Sized to sit
+     inside the wordmark rather than swallow it. */
+  width: min(34vw, 230px);
+  height: auto;
+  /* Base centering translate; the tilt script appends perspective/rotate
+     to this same transform each frame (via a --tilt custom property is not
+     used here - the script sets the full transform string directly,
+     re-including this translate, so it must match what the script writes). */
   transform: translate(-50%, -50%);
   pointer-events: none;
+  will-change: transform;
+}
+
+.origami-bird-canvas svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
 }
 
 .hero-tagline {
