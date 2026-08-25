@@ -96,7 +96,9 @@ export const EmployerPage = () => {
   return (
     <div className="page">
       <StatusBanner persona="employer" />
-      <h1>Employer console</h1>
+      <header className="page-head">
+        <h1>Employer console</h1>
+      </header>
 
       <PrivacyNotice title="What you can and cannot do here">
         You never see employee secrets, and this console has no way to accept or generate one. You

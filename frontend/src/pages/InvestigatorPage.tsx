@@ -51,7 +51,9 @@ export const InvestigatorPage = () => {
   return (
     <div className="page">
       <StatusBanner persona="investigator" />
-      <h1>Investigator console</h1>
+      <header className="page-head">
+        <h1>Investigator console</h1>
+      </header>
 
       <section className="panel">
         <h2>Disclosures</h2>
@@ -116,36 +118,45 @@ export const InvestigatorPage = () => {
       </section>
 
       {selected !== null && (
-        <section className="panel verdict">
-          <h2>
-            Verification of disclosure #{selected.disclosure.id}{' '}
-            <span className={selected.verified ? 'pill pill-verified' : 'pill pill-warning'}>
-              {selected.verified ? 'Verified' : 'Not verified'}
-            </span>
-          </h2>
+        <section className={`panel verdict ${selected.verified ? 'verdict-pass' : 'verdict-fail'}`}>
+          <div className="verdict-head">
+            <h2>Verification of disclosure #{selected.disclosure.id}</h2>
+            <div
+              className={`verdict-badge ${selected.verified ? 'verdict-badge-pass' : 'verdict-badge-fail'}`}
+            >
+              <span className="verdict-badge-icon" aria-hidden="true">
+                {selected.verified ? '✓' : '!'}
+              </span>
+              <span>{selected.verified ? 'Verified' : 'Not verified'}</span>
+            </div>
+          </div>
 
-          <pre className="verdict-text">{selected.verdict}</pre>
+          <div className="verdict-case">
+            <h3>Case #{selected.report.id}</h3>
+            <blockquote>{selected.report.body}</blockquote>
+          </div>
 
-          <h3>Case #{selected.report.id}</h3>
-          <blockquote>{selected.report.body}</blockquote>
+          <div className="verdict-evidence">
+            <pre className="verdict-text">{selected.verdict}</pre>
 
-          <h3>Underlying public values</h3>
-          <table>
-            <tbody>
-              {Object.entries(selected.evidence).map(([key, value]) => (
-                <tr key={key}>
-                  <th>{key}</th>
-                  <td>
-                    <code>{value}</code>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          <p className="muted small">
-            Every value above is readable from the contract by anyone. You are not being asked to
-            trust this page - you are being shown where to check it.
-          </p>
+            <h3>Underlying public values</h3>
+            <table>
+              <tbody>
+                {Object.entries(selected.evidence).map(([key, value]) => (
+                  <tr key={key}>
+                    <th>{key}</th>
+                    <td>
+                      <code>{value}</code>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <p className="muted small">
+              Every value above is readable from the contract by anyone. You are not being asked to
+              trust this page - you are being shown where to check it.
+            </p>
+          </div>
         </section>
       )}
 

@@ -14,13 +14,20 @@ import { InvestigatorPage } from './pages/InvestigatorPage';
 export const App = () => (
   <>
     <nav className="topnav">
-      <span className="brand">Canary</span>
-      <NavLink to="/" end>
-        Case board
-      </NavLink>
-      <NavLink to="/employer">Employer</NavLink>
-      <NavLink to="/employee">Employee</NavLink>
-      <NavLink to="/investigator">Investigator</NavLink>
+      <div className="topnav-inner">
+        <span className="brand">
+          <span className="brand-mark" aria-hidden="true" />
+          Canary
+        </span>
+        <div className="nav-links">
+          <NavLink to="/" end>
+            Case board
+          </NavLink>
+          <NavLink to="/employer">Employer</NavLink>
+          <NavLink to="/employee">Employee</NavLink>
+          <NavLink to="/investigator">Investigator</NavLink>
+        </div>
+      </div>
     </nav>
 
     <main>

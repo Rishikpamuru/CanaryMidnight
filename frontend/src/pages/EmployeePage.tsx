@@ -116,7 +116,9 @@ export const EmployeePage = () => {
   return (
     <div className="page">
       <StatusBanner persona="employee" />
-      <h1>Employee console</h1>
+      <header className="page-head">
+        <h1>Employee console</h1>
+      </header>
 
       {/* ---------------------------------------------------------------- */}
       <section className="panel">
